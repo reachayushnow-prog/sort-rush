@@ -1,227 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b18">
-<title>SORT RUSH — Neon Conveyor</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#070b18"><title>SORT RUSH — Motion Puzzle Edition</title>
 <style>
-:root{
-  --bg:#080b18;--panel:#10172b;--panel2:#0c1224;--line:#263657;
-  --cyan:#42f5ff;--pink:#ff4fd8;--lime:#b7ff4a;--violet:#9c7bff;
-  --text:#eef5ff;--muted:#91a1bd;--danger:#ff5478;
-}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;
- background:radial-gradient(ellipse at 50% -15%,#1c2850 0%,#0b1021 42%,#060812 100%);padding:18px}
-button{font:inherit}
-.app{max-width:980px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 18px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;border:1px solid #3deaf3;border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-size:22px;
- box-shadow:0 0 18px #32e8f533,inset 0 0 15px #32e8f522}
-h1{font-size:clamp(20px,4vw,27px);letter-spacing:3px;margin:0;font-weight:900}
-h1 span{color:var(--cyan);text-shadow:0 0 14px #42f5ff88}
-.sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:4px}
-.pill{border:1px solid var(--line);background:#10182c;padding:9px 13px;border-radius:99px;color:var(--muted);font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-.stat,.panel{background:linear-gradient(145deg,#121b32ee,#0b1122ee);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 35px #0003}
-.stat{padding:12px 14px;min-width:0}
-.stat label{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
-.stat strong{font-size:clamp(19px,4vw,25px);font-variant-numeric:tabular-nums}
-#score{color:var(--cyan)}#combo{color:var(--pink)}#level{color:var(--lime)}
-.progress{height:5px;background:#202b45;border-radius:10px;overflow:hidden;margin-top:7px}
-#progressFill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .25s}
-.panel{padding:16px;margin-bottom:14px}
-.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.panelhead h2{font-size:12px;letter-spacing:2px;margin:0;color:#dceaff}
-.hint{font-size:11px;color:var(--muted)}
-.belt-wrap{position:relative;padding:13px 10px 17px;border-radius:13px;background:#080e1e;border:1px solid #233450;overflow:hidden}
-.belt-wrap:before,.belt-wrap:after{content:"";position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.45}
-.belt-wrap:before{top:5px}.belt-wrap:after{bottom:5px}
-.belt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;position:relative}
-.item{min-height:76px;border:1px solid #30415f;border-radius:12px;background:linear-gradient(145deg,#182440,#10172b);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative}
-.item:hover:not(:disabled){transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 0 15px #42f5ff2b}
-.item:disabled{opacity:.25;cursor:not-allowed}
-.gem{width:24px;height:24px;border-radius:7px;transform:rotate(45deg);box-shadow:0 0 15px currentColor;background:currentColor;border:2px solid #ffffff55}
-.item small{font-size:9px;letter-spacing:1px;color:#b7c6df}
-.belt-label{font-size:9px;color:#61738f;letter-spacing:2px;text-align:center;margin-top:10px}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.slot{height:88px;border:1px dashed #405173;border-radius:13px;background:#0a1020;display:grid;place-items:center;color:#647592;cursor:pointer;position:relative;transition:.2s}
-.slot.selected{border:1px solid var(--cyan);box-shadow:0 0 18px #42f5ff30;background:#10243a}
-.slot.filled{border-style:solid;border-color:#405b7b;background:linear-gradient(145deg,#182440,#0d1428)}
-.slot .gem{width:27px;height:27px}
-.slot .slotnum{position:absolute;top:7px;left:9px;font-size:9px;color:#7284a2}
-.slot .slotaction{position:absolute;bottom:6px;font-size:9px;color:var(--muted);letter-spacing:1px}
-.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.bin{border:1px solid #31405d;border-radius:13px;background:#0a1020;padding:12px 8px;text-align:center;position:relative;overflow:hidden}
-.bin:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--bin);box-shadow:0 0 12px var(--bin)}
-.bin .gem{margin:0 auto 8px;width:19px;height:19px}
-.bin strong{display:block;font-size:18px;font-variant-numeric:tabular-nums}
-.bin small{color:var(--muted);font-size:9px;letter-spacing:1px}
-.bin .dots{display:flex;justify-content:center;gap:5px;margin-top:8px}
-.bin .dot{width:7px;height:7px;border-radius:50%;background:#293650}
-.bin .dot.on{background:var(--bin);box-shadow:0 0 8px var(--bin)}
-.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-button.action{border:1px solid #38506f;background:#172541;color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:700;font-size:12px;letter-spacing:.5px}
-button.action:hover{border-color:var(--cyan);box-shadow:0 0 14px #42f5ff22}
-button.primary{background:linear-gradient(100deg,#087f99,#4b49a8);border:0;color:white;box-shadow:0 5px 18px #168cba44}
-button:focus-visible{outline:2px solid white;outline-offset:3px}
-#message{color:#b9c8df;font-size:12px;line-height:1.5;min-height:18px}
-.rules{font-size:11px;color:var(--muted);line-height:1.65;margin-top:12px}
-.rules b{color:#dceaff}
-.overlay{position:fixed;inset:0;background:#030611d9;display:none;place-items:center;padding:18px;z-index:5;backdrop-filter:blur(8px)}
-.overlay.show{display:grid}
-.modal{max-width:420px;width:100%;padding:26px;border-radius:20px;border:1px solid #365075;background:linear-gradient(145deg,#172541,#0a1020);text-align:center;box-shadow:0 0 55px #42f5ff22}
-.modal h2{letter-spacing:2px;margin:0 0 10px;color:var(--cyan)}
-.modal p{font-size:13px;line-height:1.65;color:#b5c4dc}
-.modal .action{margin-top:10px}
-.flash{animation:flash .35s ease}
-@keyframes flash{50%{filter:brightness(2);transform:scale(1.03)}}
-@media(max-width:620px){
- body{padding:12px}.stats{gap:7px}.stat{padding:10px}.belt{grid-template-columns:repeat(3,minmax(0,1fr))}
- .item{min-height:68px}.panel{padding:13px}.pill{font-size:10px}
-}
-@media(max-width:360px){.stats{grid-template-columns:repeat(2,1fr)}}
-</style>
-</head>
-<body>
-<div class="app">
- <header>
-  <div class="brand"><div class="logo">↯</div><div><h1>SORT <span>RUSH</span></h1><div class="sub">NEON CONVEYOR // PROTOTYPE 0.1</div></div></div>
-  <div class="pill">● SYSTEM ONLINE</div>
- </header>
-
- <section class="stats">
-  <div class="stat"><label>Score</label><strong id="score">0000</strong></div>
-  <div class="stat"><label>Chain combo</label><strong id="combo">×0</strong></div>
-  <div class="stat"><label>Level</label><strong id="level">01</strong></div>
-  <div class="stat"><label>Target</label><strong id="target">300</strong><div class="progress"><div id="progressFill"></div></div></div>
- </section>
-
- <section class="panel">
-  <div class="panelhead"><h2>01 / INCOMING CONVEYOR</h2><span class="hint">Tap an item to grab it</span></div>
-  <div class="belt-wrap"><div class="belt" id="belt"></div><div class="belt-label">◀ FLOW DIRECTION // SELECT ANY VISIBLE ITEM ▶</div></div>
- </section>
-
- <section class="panel">
-  <div class="panelhead"><h2>02 / BUFFER SLOTS</h2><span class="hint">3 slots only — plan your moves</span></div>
-  <div class="slots" id="slots"></div>
- </section>
-
- <section class="panel">
-  <div class="panelhead"><h2>03 / SORTING CHUTES</h2><span class="hint">Tap a loaded slot, then its matching chute</span></div>
-  <div class="bins" id="bins"></div>
- </section>
-
- <section class="panel">
-  <div class="controls">
-   <div id="message" aria-live="polite">Select a glowing cargo tile to load a buffer slot.</div>
-   <div><button class="action" id="restart">↻ Restart</button> <button class="action" id="help">How to play</button></div>
-  </div>
-  <div class="rules"><b>CHAIN REACTION:</b> Deliver 3 matching energy cores to the same chute to trigger a clear and earn a combo bonus. Build consecutive clears to multiply your score. If all 3 buffer slots are occupied, you must clear one before loading another.</div>
- </section>
-</div>
-
-<div class="overlay show" id="overlay">
- <div class="modal">
-  <h2 id="modalTitle">SORT RUSH</h2>
-  <p id="modalText">The neon factory is live. Sort the incoming energy cores, fill matching chutes, and trigger chain reactions. You have 3 buffer slots. Reach the target score to advance.</p>
-  <button class="action primary" id="modalButton">START RUN ▶</button>
- </div>
-</div>
-
+:root{--cyan:#45efff;--violet:#a58bff;--pink:#ff63d5;--lime:#baff62;--muted:#9aabc8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#17244a,#070b18 65%);color:#f2f7ff;font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh;padding:14px}.wrap{max-width:980px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 12px}.brand{font-weight:950;letter-spacing:3px;font-size:clamp(20px,5vw,29px)}.brand span{color:var(--cyan);text-shadow:0 0 16px #45efff88}.edition{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}.hud{display:flex;gap:8px;flex-wrap:wrap}.chip{background:#111b31;border:1px solid #293d61;border-radius:99px;padding:8px 11px;font-size:12px;color:#cbd8f1}.chip b{color:var(--cyan)}.gamebox{border:1px solid #2b4168;border-radius:18px;background:#091124;overflow:hidden;box-shadow:0 16px 50px #0008;position:relative}canvas{display:block;width:100%;height:auto;touch-action:none;background:#080f21}.below{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:12px 0}.message{font-size:13px;color:#c4d2eb;min-height:36px;line-height:1.45}.actions{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;cursor:pointer;color:#f4f8ff;background:#152541;border:1px solid #365078;border-radius:11px;padding:10px 13px;font-weight:750}button:active{transform:scale(.97)}button.primary{background:linear-gradient(100deg,#087f99,#5748b5);border:0}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}.controls button{min-height:58px;font-size:12px;letter-spacing:.5px}.controls small{display:block;font-size:10px;color:#a9bad8;font-weight:500;margin-top:4px}.shift{border-color:#35ddeb;color:var(--cyan)}.flip{border-color:#a58bff;color:var(--violet)}.echo{border-color:#ff63d5;color:var(--pink)}.help{font-size:11px;color:var(--muted);line-height:1.6;margin:12px 2px 4px}.overlay{position:absolute;inset:0;background:#030716df;display:grid;place-items:center;padding:18px;backdrop-filter:blur(6px)}.overlay.hidden{display:none}.modal{max-width:440px;width:100%;padding:24px;border-radius:18px;border:1px solid #3a5681;background:linear-gradient(145deg,#192847,#0b1326);text-align:center;box-shadow:0 0 45px #45efff22}.modal h2{color:var(--cyan);letter-spacing:2px;margin:0 0 10px}.modal p{color:#c3d1e9;font-size:13px;line-height:1.65}.modal .tip{font-size:11px;color:#93a7c8;margin:12px 0}.footer{text-align:center;color:#647797;font-size:10px;letter-spacing:1px;margin:14px}@media(max-width:600px){body{padding:9px}.below{grid-template-columns:1fr}.actions{display:grid;grid-template-columns:1fr 1fr}.controls{gap:6px}.controls button{padding:8px 4px;min-height:55px}.chip{padding:7px 9px;font-size:11px}}
+</style></head><body><div class="wrap">
+<header><div><div class="brand">SORT <span>RUSH</span></div><div class="edition">MOTION PUZZLE EDITION // PROTOTYPE 0.2</div></div><div class="hud"><div class="chip">LEVEL <b id="level">01</b></div><div class="chip">SHARDS <b id="score">000</b></div></div></header>
+<div class="gamebox"><canvas id="game" width="900" height="480" aria-label="SORT RUSH motion puzzle game"></canvas><div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">SORT RUSH</h2><p id="modalText">A moving puzzle where the world changes around you. Reach the portal by shifting realities, flipping gravity and using your echo.</p><div class="tip">Desktop: A/D or ←/→ move · Space SHIFT · F FLIP · E ECHO<br>Mobile: use the three power buttons below.</div><button class="primary" id="startBtn">START LEVEL 1 ▶</button></div></div></div>
+<div class="below"><div class="message" id="message" aria-live="polite">Collect the glowing shard, avoid hazards and reach the portal.</div><div class="actions"><button id="restart">↻ Restart level</button><button id="next" class="primary" style="display:none">Next level →</button></div></div>
+<div class="controls"><button class="shift" id="shiftBtn">⇄ SHIFT<small>Swap realities</small></button><button class="flip" id="flipBtn">↕ FLIP<small>Reverse gravity</small></button><button class="echo" id="echoBtn">◌ ECHO<small>Replay your trail</small></button></div>
+<div class="help"><b>HOW TO PLAY:</b> Your orb moves forward automatically. Use LEFT / RIGHT to steer around obstacles. SHIFT changes which reality's platforms are solid. FLIP reverses gravity. ECHO creates a short-lived replay of your recent path; guide it over the glowing switch to open the exit. Collect the shard and reach the portal. Each level introduces a new twist.</div><div class="footer">A SMALL PROTOTYPE BUILT FOR THE WEB · PLAY WITH KEYBOARD OR TOUCH</div></div>
 <script>
-(() => {
- const COLORS = [
-  {name:"CYAN",hex:"#42f5ff"},
-  {name:"PINK",hex:"#ff4fd8"},
-  {name:"LIME",hex:"#b7ff4a"}
- ];
- const $ = id => document.getElementById(id);
- let belt=[], slots=[null,null,null], binCounts=[0,0,0];
- let score=0, combo=0, level=1, delivered=0, target=300, selectedSlot=-1;
- let gameOver=false, started=false, moves=0;
- const randColor=()=>Math.floor(Math.random()*3);
- const makeItem=(color=randColor())=>({color,id:Math.random().toString(36).slice(2)});
- const say=t=>{$("message").textContent=t};
- const colorStyle=i=>`color:${COLORS[i].hex};--bin:${COLORS[i].hex}`;
- const fmt=n=>String(n).padStart(4,"0");
-
- function init(){
-  belt=Array.from({length:6},()=>makeItem()); slots=[null,null,null]; binCounts=[0,0,0];
-  score=0;combo=0;level=1;delivered=0;target=300;moves=0;selectedSlot=-1;gameOver=false;started=false;
-  render();showModal("SORT RUSH","The neon factory is live. Sort the incoming energy cores, fill matching chutes, and trigger chain reactions. You have 3 buffer slots. Reach the target score to advance.","START RUN ▶",start);
- }
- function start(){started=true;$("overlay").classList.remove("show");say("Run started. Tap any visible conveyor core to load it.");render();}
- function showModal(title,body,button,fn){$("modalTitle").textContent=title;$("modalText").textContent=body;$("modalButton").textContent=button;$("modalButton").onclick=fn;$("overlay").classList.add("show");}
- function render(){
-  $("score").textContent=fmt(score);$("combo").textContent="×"+combo;$("level").textContent=String(level).padStart(2,"0");$("target").textContent=target;
-  $("progressFill").style.width=Math.min(100,score/target*100)+"%";
-  $("belt").innerHTML="";
-  belt.forEach((item,index)=>{
-   const b=document.createElement("button");b.className="item";b.disabled=!started||gameOver||slots.every(Boolean);
-   b.setAttribute("aria-label",COLORS[item.color].name+" cargo");
-   b.innerHTML=`<span class="gem" style="${colorStyle(item.color)}"></span><small>${COLORS[item.color].name}</small>`;
-   b.onclick=()=>loadItem(index);$("belt").appendChild(b);
-  });
-  $("slots").innerHTML="";
-  slots.forEach((item,index)=>{
-   const b=document.createElement("button");b.className="slot"+(item?" filled":"")+(selectedSlot===index?" selected":"");
-   b.innerHTML=`<span class="slotnum">SLOT 0${index+1}</span>${item?`<span class="gem" style="${colorStyle(item.color)}"></span><span class="slotaction">${selectedSlot===index?"CHOOSE CHUTE":"TAP TO SELECT"}</span>`:"<span>＋ EMPTY</span>"}`;
-   b.disabled=!started||gameOver||!item;b.onclick=()=>selectSlot(index);$("slots").appendChild(b);
-  });
-  $("bins").innerHTML="";
-  COLORS.forEach((c,index)=>{
-   const b=document.createElement("button");b.className="bin";b.style.setProperty("--bin",c.hex);b.disabled=!started||gameOver||selectedSlot<0;
-   b.innerHTML=`<span class="gem" style="${colorStyle(index)}"></span><strong>${binCounts[index]}/3</strong><small>${c.name} CHUTE</small><div class="dots">${[0,1,2].map(n=>`<i class="dot ${n<binCounts[index]?"on":""}"></i>`).join("")}</div>`;
-   b.onclick=()=>deliver(index);$("bins").appendChild(b);
-  });
- }
- function loadItem(index){
-  if(!started||gameOver)return;
-  const slot=slots.findIndex(x=>x===null);
-  if(slot<0){say("BUFFER FULL! Select a loaded slot and clear it.");return;}
-  const [item]=belt.splice(index,1);slots[slot]=item;selectedSlot=slot;
-  belt.push(makeItem());moves++;
-  say(`${COLORS[item.color].name} core loaded into slot ${slot+1}. Select it, then tap the matching chute.`);
-  render();
- }
- function selectSlot(index){
-  if(!slots[index])return;
-  selectedSlot=selectedSlot===index?-1:index;
-  say(selectedSlot<0?"Slot selection cleared.":"Selected "+COLORS[slots[index].color].name+". Now tap its matching chute.");
-  render();
- }
- function deliver(chute){
-  if(selectedSlot<0||!slots[selectedSlot])return;
-  const item=slots[selectedSlot];
-  if(item.color!==chute){say("WRONG CHUTE! Match the core colour. No penalty this time.");return;}
-  slots[selectedSlot]=null;selectedSlot=-1;binCounts[chute]++;delivered++;
-  score+=10;
-  if(binCounts[chute]===3){
-   binCounts[chute]=0;combo++;const bonus=100*combo;score+=bonus;
-   say(`CHAIN REACTION! ${COLORS[chute].name} chute cleared. +${bonus} bonus — combo ×${combo}!`);
-   const bin=$("bins").children[chute];if(bin){bin.classList.add("flash");setTimeout(()=>bin.classList.remove("flash"),400);}
-  }else{
-   combo=0;say(`${COLORS[chute].name} core delivered. ${3-binCounts[chute]} more to trigger a chain.`);
-  }
-  render();
-  if(score>=target){setTimeout(levelUp,250);return;}
-  if(delivered>=30+level*5){setTimeout(endRun,250);}
- }
- function levelUp(){
-  level++;target+=250;delivered=0;belt=Array.from({length:6},()=>makeItem());slots=[null,null,null];binCounts=[0,0,0];combo=0;
-  showModal("LEVEL "+String(level).padStart(2,"0")+" UNLOCKED","Factory speed is up. New target: "+target+" points. Keep the chain reactions going.","CONTINUE ▶",()=>{started=true;gameOver=false;$("overlay").classList.remove("show");say("New level. Build your next chain.");render();});
- }
- function endRun(){
-  gameOver=true;started=false;
-  showModal("SHIFT COMPLETE","You delivered "+delivered+" cores and scored "+score+" points. Sharpen your sorting order and try another run.","PLAY AGAIN ↻",init);
- }
- function help(){showModal("HOW TO PLAY","1. Tap any visible core on the conveyor to move it into an empty buffer slot. 2. Tap the loaded slot to select it. 3. Tap the chute with the same colour. 4. Every third matching delivery clears that chute and gives a growing combo bonus. You have only 3 slots, so plan ahead. Reach the score target before your delivery limit.","GOT IT",()=>{if(started)$("overlay").classList.remove("show");else start();});}
- $("restart").onclick=()=>init();$("help").onclick=help;$("modalButton").onclick=start;
- init();
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id),W=900,H=480,colors=['#45efff','#a58bff'];
+let level=0,score=0,world=0,gravity=1,running=false,won=false,dead=false,echo=null,echoUsed=false,player,cam=0,keys={},trail=[],switchOn=false,levelData;
+const levels=[
+{name:'FIRST CONTACT',length:1750,spawn:{x:80,y:365},shard:{x:620,y:345,got:false},gate:{x:1510,y:350},platforms:[[0,420,1750,60,'both'],[230,350,150,18,0],[490,300,160,18,1],[760,350,150,18,0],[1030,290,160,18,1],[1280,350,180,18,0]],hazards:[[390,400,40,20],[900,400,55,20]],switch:{x:1160,y:380,w:35,h:35}},
+{name:'THE CEILING IS FLOOR',length:1900,spawn:{x:80,y:365},shard:{x:800,y:115,got:false},gate:{x:1660,y:350},platforms:[[0,420,1900,60,'both'],[260,330,150,18,0],[520,170,170,18,1],[790,100,180,18,0],[1080,170,170,18,1],[1370,330,180,18,0]],hazards:[[410,400,55,20],[1190,400,55,20]],switch:{x:1450,y:380,w:35,h:35}},
+{name:'THE ECHO SWITCH',length:2050,spawn:{x:80,y:365},shard:{x:970,y:115,got:false},gate:{x:1810,y:350},platforms:[[0,420,2050,60,'both'],[250,340,150,18,0],[520,260,150,18,1],[790,170,180,18,0],[1080,260,150,18,1],[1370,340,170,18,0]],hazards:[[390,400,55,20],[1180,400,55,20],[1590,400,55,20]],switch:{x:900,y:380,w:42,h:38}},
+{name:'DUALITY',length:2200,spawn:{x:80,y:365},shard:{x:1180,y:105,got:false},gate:{x:1990,y:350},platforms:[[0,420,2200,60,'both'],[240,340,160,18,0],[500,240,160,18,1],[760,130,170,18,0],[1030,220,170,18,1],[1320,120,170,18,0],[1600,320,170,18,1]],hazards:[[400,400,55,20],[950,400,55,20],[1460,400,55,20],[1780,400,55,20]],switch:{x:1660,y:380,w:40,h:38}},
+{name:'PARADOX CORE',length:2450,spawn:{x:80,y:365},shard:{x:1330,y:95,got:false},gate:{x:2250,y:350},platforms:[[0,420,2450,60,'both'],[250,330,160,18,0],[510,220,170,18,1],[790,110,170,18,0],[1080,220,170,18,1],[1370,100,170,18,0],[1650,220,170,18,1],[1930,330,160,18,0]],hazards:[[400,400,55,20],[950,400,55,20],[1510,400,55,20],[1810,400,55,20],[2100,400,55,20]],switch:{x:1950,y:380,w:42,h:38}}
+];
+function reset(){levelData=levels[level];levelData.shard.got=false;world=0;gravity=1;cam=0;trail=[];echo=null;echoUsed=false;switchOn=false;won=dead=false;running=true;player={x:80,y:365,vx:2.8,vy:0,r:15,on:false};$('level').textContent=String(level+1).padStart(2,'0');$('score').textContent=String(score).padStart(3,'0');$('message').textContent='Collect the shard. Reach the switch with your echo, then enter the portal.';$('next').style.display='none';$('overlay').classList.add('hidden');}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}function glow(x,y,r,c){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=22;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}function solid(p){return p[4]==='both'||p[4]===world}function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function say(t){$('message').textContent=t}function modal(t,p,b,fn){$('modalTitle').textContent=t;$('modalText').textContent=p;$('startBtn').textContent=b;$('startBtn').onclick=fn;$('overlay').classList.remove('hidden')}
+function die(){if(dead||won)return;dead=true;running=false;modal('SIGNAL LOST','You hit a hazard or fell out of the route. Try changing reality or reversing gravity before the next move.','RETRY LEVEL',reset)}
+function win(){won=true;running=false;score+=100;$('score').textContent=String(score).padStart(3,'0');say('Portal reached! +100 shards.');$('next').style.display='inline-block';modal('LEVEL COMPLETE','You solved '+levelData.name+'. You earned 100 shards. Ready for the next twist?','CONTINUE ▶',next)}
+function next(){if(level<levels.length-1){level++;reset()}else{modal('PROTOTYPE COMPLETE','You cleared all five prototype levels.','PLAY AGAIN',()=>{level=0;score=0;reset()})}}
+function shift(){if(!running)return;world=1-world;say('Reality shifted: '+(world===0?'AZURE':'VIOLET')+' platforms are now solid.')}
+function flip(){if(!running)return;gravity=-gravity;player.vy=0;say(gravity===1?'Gravity restored.':'Gravity reversed — run along the ceiling!')}
+function useEcho(){if(!running)return;if(echoUsed||trail.length<35){say('Echo needs a little more movement first.');return}echo={frames:trail.slice(-100).map(p=>({...p})),i:0};echoUsed=true;say('ECHO DEPLOYED. Its replay can activate the switch.')}
+function update(){if(!running)return;const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D;player.vx=Math.max(.8,2.8+(right?2.1:0)-(left?2.1:0));player.x+=player.vx;player.vy+=.42*gravity;player.y+=player.vy;const box={x:player.x-player.r,y:player.y-player.r,w:player.r*2,h:player.r*2};for(const p of levelData.platforms){if(!solid(p))continue;let pb={x:p[0],y:p[1],w:p[2],h:p[3]};if(hit(box,pb)){if(gravity===1&&player.vy>=0&&player.y<p[1]+12){player.y=p[1]-player.r;player.vy=0}else if(gravity===-1&&player.vy<=0&&player.y>p[1]+p[3]-12){player.y=p[1]+p[3]+player.r;player.vy=0}}}if(player.y>H+80||player.y<-100){die();return}for(const h of levelData.hazards)if(hit(box,{x:h[0],y:h[1],w:h[2],h:h[3]})){die();return}
+if(!levelData.shard.got&&Math.hypot(player.x-levelData.shard.x,player.y-levelData.shard.y)<30){levelData.shard.got=true;score+=25;$('score').textContent=String(score).padStart(3,'0');say('Shard collected! +25.')}
+trail.push({x:player.x,y:player.y});if(trail.length>180)trail.shift();if(echo){let f=echo.frames[echo.i++];if(f){echo.x=f.x;echo.y=f.y}else echo=null}let sw=levelData.switch;if(sw&&!switchOn&&echo&&echo.x>sw.x-25&&echo.x<sw.x+sw.w+25&&Math.abs(echo.y-sw.y)<55)switchOn=true;
+if(player.x>levelData.gate.x&&switchOn&&levelData.shard.got)win();else if(player.x>levelData.gate.x+90&&!switchOn)say('EXIT LOCKED — send your ECHO over the glowing switch.');cam=Math.max(0,Math.min(levelData.length-W,player.x-260))}
+function draw(){ctx.clearRect(0,0,W,H);let bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101c38');bg.addColorStop(1,'#070c1b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(-cam,0);for(let i=0;i<90;i++){ctx.fillStyle='#9db7ff22';ctx.fillRect(i*97,(i*53)%390,2,2)}ctx.strokeStyle='#23385a55';for(let x=0;x<levelData.length;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ctx.save();ctx.shadowColor=switchOn?'#baff62':'#ff5478';ctx.shadowBlur=25;ctx.strokeStyle=switchOn?'#baff62':'#ff5478';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(levelData.gate.x,350,27,65,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+for(const p of levelData.platforms){if(!solid(p))continue;let c=p[4]==='both'?'#415678':colors[p[4]];ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=13;ctx.fillRect(p[0],p[1],p[2],p[3]);ctx.shadowBlur=0;ctx.fillStyle='#ffffff22';ctx.fillRect(p[0],p[1],p[2],3)}
+for(const h of levelData.hazards){ctx.fillStyle='#ff4f78';ctx.shadowColor='#ff4f78';ctx.shadowBlur=18;ctx.fillRect(...h);ctx.shadowBlur=0}
+if(!levelData.shard.got)glow(levelData.shard.x,levelData.shard.y,10,'#baff62');let sw=levelData.switch;ctx.fillStyle=switchOn?'#baff62':'#ff63d5';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;ctx.fillRect(sw.x,sw.y,sw.w,sw.h);ctx.shadowBlur=0;ctx.fillStyle='#08101f';ctx.font='bold 13px Arial';ctx.fillText(switchOn?'ON':'E',sw.x+12,sw.y+24);if(echo){ctx.globalAlpha=.38;glow(echo.x,echo.y,player.r,'#ff63d5');ctx.globalAlpha=1}glow(player.x,player.y,player.r,'#45efff');ctx.fillStyle='#eaffff';ctx.beginPath();ctx.arc(player.x-4,player.y-5,4,0,Math.PI*2);ctx.fill();ctx.restore();ctx.fillStyle='#b9c9e5';ctx.font='12px Arial';ctx.fillText('REALITY '+(world===0?'AZURE':'VIOLET'),18,24);ctx.fillText('GRAVITY '+(gravity===1?'DOWN':'REVERSED'),18,43);ctx.fillStyle='#ffb5e6';if(!switchOn)ctx.fillText('ECHO THE SWITCH TO UNLOCK EXIT',W/2-115,H-18)}
+function loop(){update();draw();requestAnimationFrame(loop)}
+document.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();shift()}if(e.key.toLowerCase()==='f')flip();if(e.key.toLowerCase()==='e')useEcho()});document.addEventListener('keyup',e=>keys[e.key]=false);
+$('shiftBtn').onclick=shift;$('flipBtn').onclick=flip;$('echoBtn').onclick=useEcho;$('restart').onclick=reset;$('next').onclick=next;$('startBtn').onclick=reset;
+canvas.addEventListener('pointerdown',e=>{if(!running)return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width;if(x<W*.35)keys.ArrowLeft=true;else if(x>W*.65)keys.ArrowRight=true});canvas.addEventListener('pointerup',()=>{keys.ArrowLeft=false;keys.ArrowRight=false});canvas.addEventListener('pointerleave',()=>{keys.ArrowLeft=false;keys.ArrowRight=false});
+reset();modal('SORT RUSH','A moving puzzle where the world changes around you. Collect the shard, replay your echo over the switch, and reach the portal.','START LEVEL 1 ▶',reset);loop();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
