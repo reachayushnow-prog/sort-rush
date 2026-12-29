@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b18">
+<title>SORT RUSH — Neon Conveyor</title>
+<style>
+:root{
+  --bg:#080b18;--panel:#10172b;--panel2:#0c1224;--line:#263657;
+  --cyan:#42f5ff;--pink:#ff4fd8;--lime:#b7ff4a;--violet:#9c7bff;
+  --text:#eef5ff;--muted:#91a1bd;--danger:#ff5478;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;
+ background:radial-gradient(ellipse at 50% -15%,#1c2850 0%,#0b1021 42%,#060812 100%);padding:18px}
+button{font:inherit}
+.app{max-width:980px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border:1px solid #3deaf3;border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-size:22px;
+ box-shadow:0 0 18px #32e8f533,inset 0 0 15px #32e8f522}
+h1{font-size:clamp(20px,4vw,27px);letter-spacing:3px;margin:0;font-weight:900}
+h1 span{color:var(--cyan);text-shadow:0 0 14px #42f5ff88}
+.sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:4px}
+.pill{border:1px solid var(--line);background:#10182c;padding:9px 13px;border-radius:99px;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat,.panel{background:linear-gradient(145deg,#121b32ee,#0b1122ee);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 35px #0003}
+.stat{padding:12px 14px;min-width:0}
+.stat label{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.stat strong{font-size:clamp(19px,4vw,25px);font-variant-numeric:tabular-nums}
+#score{color:var(--cyan)}#combo{color:var(--pink)}#level{color:var(--lime)}
+.progress{height:5px;background:#202b45;border-radius:10px;overflow:hidden;margin-top:7px}
+#progressFill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .25s}
+.panel{padding:16px;margin-bottom:14px}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.panelhead h2{font-size:12px;letter-spacing:2px;margin:0;color:#dceaff}
+.hint{font-size:11px;color:var(--muted)}
+.belt-wrap{position:relative;padding:13px 10px 17px;border-radius:13px;background:#080e1e;border:1px solid #233450;overflow:hidden}
+.belt-wrap:before,.belt-wrap:after{content:"";position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.45}
+.belt-wrap:before{top:5px}.belt-wrap:after{bottom:5px}
+.belt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;position:relative}
+.item{min-height:76px;border:1px solid #30415f;border-radius:12px;background:linear-gradient(145deg,#182440,#10172b);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative}
+.item:hover:not(:disabled){transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 0 15px #42f5ff2b}
+.item:disabled{opacity:.25;cursor:not-allowed}
+.gem{width:24px;height:24px;border-radius:7px;transform:rotate(45deg);box-shadow:0 0 15px currentColor;background:currentColor;border:2px solid #ffffff55}
+.item small{font-size:9px;letter-spacing:1px;color:#b7c6df}
+.belt-label{font-size:9px;color:#61738f;letter-spacing:2px;text-align:center;margin-top:10px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{height:88px;border:1px dashed #405173;border-radius:13px;background:#0a1020;display:grid;place-items:center;color:#647592;cursor:pointer;position:relative;transition:.2s}
+.slot.selected{border:1px solid var(--cyan);box-shadow:0 0 18px #42f5ff30;background:#10243a}
+.slot.filled{border-style:solid;border-color:#405b7b;background:linear-gradient(145deg,#182440,#0d1428)}
+.slot .gem{width:27px;height:27px}
+.slot .slotnum{position:absolute;top:7px;left:9px;font-size:9px;color:#7284a2}
+.slot .slotaction{position:absolute;bottom:6px;font-size:9px;color:var(--muted);letter-spacing:1px}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bin{border:1px solid #31405d;border-radius:13px;background:#0a1020;padding:12px 8px;text-align:center;position:relative;overflow:hidden}
+.bin:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--bin);box-shadow:0 0 12px var(--bin)}
+.bin .gem{margin:0 auto 8px;width:19px;height:19px}
+.bin strong{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.bin small{color:var(--muted);font-size:9px;letter-spacing:1px}
+.bin .dots{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.bin .dot{width:7px;height:7px;border-radius:50%;background:#293650}
+.bin .dot.on{background:var(--bin);box-shadow:0 0 8px var(--bin)}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button.action{border:1px solid #38506f;background:#172541;color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:700;font-size:12px;letter-spacing:.5px}
+button.action:hover{border-color:var(--cyan);box-shadow:0 0 14px #42f5ff22}
+button.primary{background:linear-gradient(100deg,#087f99,#4b49a8);border:0;color:white;box-shadow:0 5px 18px #168cba44}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+#message{color:#b9c8df;font-size:12px;line-height:1.5;min-height:18px}
+.rules{font-size:11px;color:var(--muted);line-height:1.65;margin-top:12px}
+.rules b{color:#dceaff}
+.overlay{position:fixed;inset:0;background:#030611d9;display:none;place-items:center;padding:18px;z-index:5;backdrop-filter:blur(8px)}
+.overlay.show{display:grid}
+.modal{max-width:420px;width:100%;padding:26px;border-radius:20px;border:1px solid #365075;background:linear-gradient(145deg,#172541,#0a1020);text-align:center;box-shadow:0 0 55px #42f5ff22}
+.modal h2{letter-spacing:2px;margin:0 0 10px;color:var(--cyan)}
+.modal p{font-size:13px;line-height:1.65;color:#b5c4dc}
+.modal .action{margin-top:10px}
+.flash{animation:flash .35s ease}
+@keyframes flash{50%{filter:brightness(2);transform:scale(1.03)}}
+@media(max-width:620px){
+ body{padding:12px}.stats{gap:7px}.stat{padding:10px}.belt{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .item{min-height:68px}.panel{padding:13px}.pill{font-size:10px}
+}
+@media(max-width:360px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <div class="brand"><div class="logo">↯</div><div><h1>SORT <span>RUSH</span></h1><div class="sub">NEON CONVEYOR // PROTOTYPE 0.1</div></div></div>
+  <div class="pill">● SYSTEM ONLINE</div>
+ </header>
+
+ <section class="stats">
+  <div class="stat"><label>Score</label><strong id="score">0000</strong></div>
+  <div class="stat"><label>Chain combo</label><strong id="combo">×0</strong></div>
+  <div class="stat"><label>Level</label><strong id="level">01</strong></div>
+  <div class="stat"><label>Target</label><strong id="target">300</strong><div class="progress"><div id="progressFill"></div></div></div>
+ </section>
+
+ <section class="panel">
+  <div class="panelhead"><h2>01 / INCOMING CONVEYOR</h2><span class="hint">Tap an item to grab it</span></div>
+  <div class="belt-wrap"><div class="belt" id="belt"></div><div class="belt-label">◀ FLOW DIRECTION // SELECT ANY VISIBLE ITEM ▶</div></div>
+ </section>
+
+ <section class="panel">
+  <div class="panelhead"><h2>02 / BUFFER SLOTS</h2><span class="hint">3 slots only — plan your moves</span></div>
+  <div class="slots" id="slots"></div>
+ </section>
+
+ <section class="panel">
+  <div class="panelhead"><h2>03 / SORTING CHUTES</h2><span class="hint">Tap a loaded slot, then its matching chute</span></div>
+  <div class="bins" id="bins"></div>
+ </section>
+
+ <section class="panel">
+  <div class="controls">
+   <div id="message" aria-live="polite">Select a glowing cargo tile to load a buffer slot.</div>
+   <div><button class="action" id="restart">↻ Restart</button> <button class="action" id="help">How to play</button></div>
+  </div>
+  <div class="rules"><b>CHAIN REACTION:</b> Deliver 3 matching energy cores to the same chute to trigger a clear and earn a combo bonus. Build consecutive clears to multiply your score. If all 3 buffer slots are occupied, you must clear one before loading another.</div>
+ </section>
+</div>
+
+<div class="overlay show" id="overlay">
+ <div class="modal">
+  <h2 id="modalTitle">SORT RUSH</h2>
+  <p id="modalText">The neon factory is live. Sort the incoming energy cores, fill matching chutes, and trigger chain reactions. You have 3 buffer slots. Reach the target score to advance.</p>
+  <button class="action primary" id="modalButton">START RUN ▶</button>
+ </div>
+</div>
+
+<script>
+(() => {
+ const COLORS = [
+  {name:"CYAN",hex:"#42f5ff"},
+  {name:"PINK",hex:"#ff4fd8"},
+  {name:"LIME",hex:"#b7ff4a"}
+ ];
+ const $ = id => document.getElementById(id);
+ let belt=[], slots=[null,null,null], binCounts=[0,0,0];
+ let score=0, combo=0, level=1, delivered=0, target=300, selectedSlot=-1;
+ let gameOver=false, started=false, moves=0;
+ const randColor=()=>Math.floor(Math.random()*3);
+ const makeItem=(color=randColor())=>({color,id:Math.random().toString(36).slice(2)});
+ const say=t=>{$("message").textContent=t};
+ const colorStyle=i=>`color:${COLORS[i].hex};--bin:${COLORS[i].hex}`;
+ const fmt=n=>String(n).padStart(4,"0");
+
+ function init(){
+  belt=Array.from({length:6},()=>makeItem()); slots=[null,null,null]; binCounts=[0,0,0];
+  score=0;combo=0;level=1;delivered=0;target=300;moves=0;selectedSlot=-1;gameOver=false;started=false;
+  render();showModal("SORT RUSH","The neon factory is live. Sort the incoming energy cores, fill matching chutes, and trigger chain reactions. You have 3 buffer slots. Reach the target score to advance.","START RUN ▶",start);
+ }
+ function start(){started=true;$("overlay").classList.remove("show");say("Run started. Tap any visible conveyor core to load it.");render();}
+ function showModal(title,body,button,fn){$("modalTitle").textContent=title;$("modalText").textContent=body;$("modalButton").textContent=button;$("modalButton").onclick=fn;$("overlay").classList.add("show");}
+ function render(){
+  $("score").textContent=fmt(score);$("combo").textContent="×"+combo;$("level").textContent=String(level).padStart(2,"0");$("target").textContent=target;
+  $("progressFill").style.width=Math.min(100,score/target*100)+"%";
+  $("belt").innerHTML="";
+  belt.forEach((item,index)=>{
+   const b=document.createElement("button");b.className="item";b.disabled=!started||gameOver||slots.every(Boolean);
+   b.setAttribute("aria-label",COLORS[item.color].name+" cargo");
+   b.innerHTML=`<span class="gem" style="${colorStyle(item.color)}"></span><small>${COLORS[item.color].name}</small>`;
+   b.onclick=()=>loadItem(index);$("belt").appendChild(b);
+  });
+  $("slots").innerHTML="";
+  slots.forEach((item,index)=>{
+   const b=document.createElement("button");b.className="slot"+(item?" filled":"")+(selectedSlot===index?" selected":"");
+   b.innerHTML=`<span class="slotnum">SLOT 0${index+1}</span>${item?`<span class="gem" style="${colorStyle(item.color)}"></span><span class="slotaction">${selectedSlot===index?"CHOOSE CHUTE":"TAP TO SELECT"}</span>`:"<span>＋ EMPTY</span>"}`;
+   b.disabled=!started||gameOver||!item;b.onclick=()=>selectSlot(index);$("slots").appendChild(b);
+  });
+  $("bins").innerHTML="";
+  COLORS.forEach((c,index)=>{
+   const b=document.createElement("button");b.className="bin";b.style.setProperty("--bin",c.hex);b.disabled=!started||gameOver||selectedSlot<0;
+   b.innerHTML=`<span class="gem" style="${colorStyle(index)}"></span><strong>${binCounts[index]}/3</strong><small>${c.name} CHUTE</small><div class="dots">${[0,1,2].map(n=>`<i class="dot ${n<binCounts[index]?"on":""}"></i>`).join("")}</div>`;
+   b.onclick=()=>deliver(index);$("bins").appendChild(b);
+  });
+ }
+ function loadItem(index){
+  if(!started||gameOver)return;
+  const slot=slots.findIndex(x=>x===null);
+  if(slot<0){say("BUFFER FULL! Select a loaded slot and clear it.");return;}
+  const [item]=belt.splice(index,1);slots[slot]=item;selectedSlot=slot;
+  belt.push(makeItem());moves++;
+  say(`${COLORS[item.color].name} core loaded into slot ${slot+1}. Select it, then tap the matching chute.`);
+  render();
+ }
+ function selectSlot(index){
+  if(!slots[index])return;
+  selectedSlot=selectedSlot===index?-1:index;
+  say(selectedSlot<0?"Slot selection cleared.":"Selected "+COLORS[slots[index].color].name+". Now tap its matching chute.");
+  render();
+ }
+ function deliver(chute){
+  if(selectedSlot<0||!slots[selectedSlot])return;
+  const item=slots[selectedSlot];
+  if(item.color!==chute){say("WRONG CHUTE! Match the core colour. No penalty this time.");return;}
+  slots[selectedSlot]=null;selectedSlot=-1;binCounts[chute]++;delivered++;
+  score+=10;
+  if(binCounts[chute]===3){
+   binCounts[chute]=0;combo++;const bonus=100*combo;score+=bonus;
+   say(`CHAIN REACTION! ${COLORS[chute].name} chute cleared. +${bonus} bonus — combo ×${combo}!`);
+   const bin=$("bins").children[chute];if(bin){bin.classList.add("flash");setTimeout(()=>bin.classList.remove("flash"),400);}
+  }else{
+   combo=0;say(`${COLORS[chute].name} core delivered. ${3-binCounts[chute]} more to trigger a chain.`);
+  }
+  render();
+  if(score>=target){setTimeout(levelUp,250);return;}
+  if(delivered>=30+level*5){setTimeout(endRun,250);}
+ }
+ function levelUp(){
+  level++;target+=250;delivered=0;belt=Array.from({length:6},()=>makeItem());slots=[null,null,null];binCounts=[0,0,0];combo=0;
+  showModal("LEVEL "+String(level).padStart(2,"0")+" UNLOCKED","Factory speed is up. New target: "+target+" points. Keep the chain reactions going.","CONTINUE ▶",()=>{started=true;gameOver=false;$("overlay").classList.remove("show");say("New level. Build your next chain.");render();});
+ }
+ function endRun(){
+  gameOver=true;started=false;
+  showModal("SHIFT COMPLETE","You delivered "+delivered+" cores and scored "+score+" points. Sharpen your sorting order and try another run.","PLAY AGAIN ↻",init);
+ }
+ function help(){showModal("HOW TO PLAY","1. Tap any visible core on the conveyor to move it into an empty buffer slot. 2. Tap the loaded slot to select it. 3. Tap the chute with the same colour. 4. Every third matching delivery clears that chute and gives a growing combo bonus. You have only 3 slots, so plan ahead. Reach the score target before your delivery limit.","GOT IT",()=>{if(started)$("overlay").classList.remove("show");else start();});}
+ $("restart").onclick=()=>init();$("help").onclick=help;$("modalButton").onclick=start;
+ init();
+})();
+</script>
+</body>
+</html>
