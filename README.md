@@ -15,7 +15,7 @@ Features
 
 Play the Game
 
-https://reachavyushnow-prog.github.io/sort-rush/
+https://reachayushnow-prog.github.io/sort-rush/
 
 Technology
 
